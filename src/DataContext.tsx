@@ -99,10 +99,10 @@ const DEFAULT_CATEGORIES: Category[] = [
 
 export const DEFAULT_SETTINGS = {
   facebook_url: "https://www.facebook.com/",
-  twitter_url: "https://x.com/v9studionews",
+  twitter_url: "https://x.com/VNINESTUDIONEWS",
   instagram_url: "https://www.instagram.com/v9studionews/",
   youtube_url: "https://www.youtube.com/@V9STUDIONEWS",
-  whatsapp_channel_url: "https://whatsapp.com/channel/",
+  whatsapp_channel_url: "https://whatsapp.com/channel/0029VbEO4Sj4NVihFMQmuY1I",
   whatsapp_number: "919666456689",
   contact_phone: "+919666456689",
   contact_email: "v9studionews@gmail.com"

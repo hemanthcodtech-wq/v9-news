@@ -155,6 +155,16 @@ export const editorsApi = {
   getAll: (q?: string) => api.get('/editors', { params: q ? { q } : undefined }),
 };
 
+// ---- Ads ----
+export const adsApi = {
+  getPublic: () => api.get('/ads'),
+  getAllAdmin: () => api.get('/admin/ads'),
+  create: (data: { title: string; image_url: string; link_url?: string; placement: string; is_active?: boolean }) =>
+    api.post('/ads', data),
+  update: (id: number, data: any) => api.put(`/ads/${id}`, data),
+  delete: (id: number) => api.delete(`/ads/${id}`),
+};
+
 // ---- File Upload ----
 export const uploadApi = {
   upload: (file: File) => {

@@ -848,6 +848,21 @@ app.post('/api/articles/:id/share', async (req, res) => {
 
   try {
     await pool.query(`
+      CREATE TABLE IF NOT EXISTS ads (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        title VARCHAR(255) NOT NULL,
+        image_url TEXT NOT NULL,
+        link_url TEXT DEFAULT NULL,
+        placement ENUM('header_banner', 'sidebar', 'in_article') NOT NULL DEFAULT 'sidebar',
+        is_active BOOLEAN DEFAULT TRUE,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+    console.log('Table ads ensured');
+  } catch (e) { }
+
+  try {
+    await pool.query(`
       CREATE TABLE IF NOT EXISTS epaper_clips (
         id VARCHAR(100) PRIMARY KEY,
         edition_id INT NOT NULL,
@@ -1088,6 +1103,72 @@ app.put('/api/settings', authenticateToken, requireAdmin, async (req, res) => {
       );
     }
     res.json({ message: 'Settings updated' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ============================================
+// ============================================
+// ADS MANAGEMENT ROUTES
+// ============================================
+app.get('/api/ads', async (req, res) => {
+  try {
+    const [rows] = await pool.query('SELECT * FROM ads WHERE is_active = TRUE ORDER BY created_at DESC');
+    res.json(rows);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/api/admin/ads', authenticateToken, requireAdmin, async (req, res) => {
+  try {
+    const [rows] = await pool.query('SELECT * FROM ads ORDER BY created_at DESC');
+    res.json(rows);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/ads', authenticateToken, requireAdmin, async (req, res) => {
+  const { title, image_url, link_url, placement, is_active } = req.body;
+  try {
+    if (!title || !image_url) return res.status(400).json({ error: 'Title and image are required' });
+    const [result] = await pool.query(
+      'INSERT INTO ads (title, image_url, link_url, placement, is_active) VALUES (?, ?, ?, ?, ?)',
+      [title, image_url, link_url || null, placement || 'sidebar', is_active !== false]
+    );
+    res.status(201).json({ id: result.insertId });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.put('/api/ads/:id', authenticateToken, requireAdmin, async (req, res) => {
+  const { is_active, title, link_url, placement } = req.body;
+  try {
+    const updates = [];
+    const params = [];
+    if (typeof is_active === 'boolean') {
+      updates.push('is_active = ?');
+      params.push(is_active);
+    }
+    if (title !== undefined) { updates.push('title = ?'); params.push(title); }
+    if (link_url !== undefined) { updates.push('link_url = ?'); params.push(link_url || null); }
+    if (placement !== undefined) { updates.push('placement = ?'); params.push(placement); }
+    if (updates.length === 0) return res.json({ message: 'No changes' });
+    params.push(req.params.id);
+    await pool.query(`UPDATE ads SET ${updates.join(', ')} WHERE id = ?`, params);
+    res.json({ message: 'Ad updated' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.delete('/api/ads/:id', authenticateToken, requireAdmin, async (req, res) => {
+  try {
+    await pool.query('DELETE FROM ads WHERE id = ?', [req.params.id]);
+    res.json({ message: 'Ad deleted' });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

@@ -210,3 +210,14 @@ CREATE TABLE IF NOT EXISTS epaper_clips (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (edition_id) REFERENCES epaper_editions(id) ON DELETE CASCADE
 );
+
+-- 18. Advertisements
+CREATE TABLE IF NOT EXISTS ads (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(255) NOT NULL,
+    image_url TEXT NOT NULL,
+    link_url TEXT DEFAULT NULL,
+    placement ENUM('header_banner', 'sidebar', 'in_article') NOT NULL DEFAULT 'sidebar',
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);

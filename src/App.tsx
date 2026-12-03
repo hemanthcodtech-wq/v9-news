@@ -116,7 +116,8 @@ import {
   uploadApi,
   savedApi,
   settingsApi,
-  editorsApi
+  editorsApi,
+  adsApi
 } from "./api";
 import api from "./api";
 import * as pdfjsLib from 'pdfjs-dist';
@@ -1042,14 +1043,53 @@ const VideoGalleryCard = ({ video, index }: { video: Article; index: number }) =
 };
 
 
+const AdSlot = ({ placement, ads }: { placement: 'header_banner' | 'sidebar' | 'in_article'; ads: any[] }) => {
+  const matching = (Array.isArray(ads) ? ads : []).filter(a => a.placement === placement && a.is_active !== false);
+  if (matching.length === 0) return null;
+
+  return (
+    <div className="space-y-4">
+      {matching.map(ad => {
+        const img = (
+          <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-50 shadow-sm hover:shadow-md transition-all group">
+            <span className="absolute top-2 right-2 z-10 px-2 py-0.5 rounded bg-black/55 text-white text-[9px] font-brand font-bold uppercase tracking-widest">
+              Ad
+            </span>
+            <img
+              src={ad.image_url}
+              alt={ad.title}
+              className={cn(
+                "w-full object-cover",
+                placement === 'header_banner' ? "max-h-32 md:max-h-40" : "max-h-80"
+              )}
+            />
+          </div>
+        );
+        return ad.link_url ? (
+          <a key={ad.id} href={ad.link_url} target="_blank" rel="noopener noreferrer" className="block">
+            {img}
+          </a>
+        ) : (
+          <div key={ad.id}>{img}</div>
+        );
+      })}
+    </div>
+  );
+};
+
 const HomePage = () => {
   const { categories, breakingNews, settings } = useData();
   const [searchParams] = useSearchParams();
   const searchQuery = searchParams.get('search');
   const [articles, setArticles] = useState<any[]>([]);
   const [trending, setTrending] = useState<any[]>([]);
+  const [ads, setAds] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const mounted = useRef(true);
+
+  useEffect(() => {
+    adsApi.getPublic().then(res => setAds(Array.isArray(res.data) ? res.data : [])).catch(() => {});
+  }, []);
 
   const getCategoryArticles = (catId: string, fallbackOffset: number) => {
     const catArts = articles.filter(a => a.category_id === catId || (Array.isArray(a.category_ids) && a.category_ids.includes(catId)));
@@ -1095,6 +1135,7 @@ const HomePage = () => {
 
   return (
     <div className="space-y-16 bg-white min-h-screen">
+      <AdSlot placement="header_banner" ads={ads} />
       {loading ? (
         <div className="flex justify-center py-20"><div className="animate-spin rounded-full h-12 w-12 border-4 border-star-red border-t-transparent"></div></div>
       ) : articles.length > 0 ? (
@@ -1202,6 +1243,7 @@ const HomePage = () => {
 
             {/* Sidebar */}
             <aside className="lg:col-span-4 space-y-10">
+              <AdSlot placement="sidebar" ads={ads} />
               <section className="bg-star-gray p-7 rounded-3xl shadow-sm border border-slate-200/80">
                 <h3 className="text-2xl font-semibold border-b-4 border-star-red pb-4 mb-7 flex items-center gap-3 text-slate-900">
                   <TrendingUp size={26} className="text-star-red" /> ట్రెండింగ్ వార్తలు
@@ -2872,6 +2914,12 @@ const NewsDetailPage = () => {
               </div>
             </div>
             <article className="prose prose-lg max-w-none">
+              <div className="mb-3 inline-flex items-center gap-2 text-lg md:text-2xl font-bold">
+                <span className="red-tagline">V9 Studio News</span>
+                <span className="text-slate-800">
+                  ({article.location || article.category_name || article.category || 'వార్తలు'}):
+                </span>
+              </div>
               <div
                 className="text-lg md:text-3xl font-telugu-heading font-light leading-relaxed text-slate-600 ql-editor rich-content"
                 dangerouslySetInnerHTML={{ __html: (article.content || "").replace(/&nbsp;/g, ' ') }}
@@ -3036,6 +3084,7 @@ const AdminSidebar = ({ onNavClick }: { onNavClick?: () => void }) => {
     { icon: Users, label: 'Employees', path: '/admin/employees' },
     { icon: Settings, label: 'CMS Pages', path: '/admin/cms' },
     { icon: FileText, label: 'E-Paper', path: '/admin/epaper' },
+    { icon: ImageIcon, label: 'Ads', path: '/admin/ads' },
   ];
 
   return (
@@ -3106,6 +3155,148 @@ const AdminSidebar = ({ onNavClick }: { onNavClick?: () => void }) => {
   );
 };
 
+
+const AdminAds = () => {
+  const [ads, setAds] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [title, setTitle] = useState('');
+  const [imageUrl, setImageUrl] = useState('');
+  const [linkUrl, setLinkUrl] = useState('');
+  const [placement, setPlacement] = useState<'header_banner' | 'sidebar' | 'in_article'>('sidebar');
+  const [saving, setSaving] = useState(false);
+  const ui = useUi();
+
+  const loadAds = async () => {
+    setLoading(true);
+    try {
+      const res = await adsApi.getAllAdmin();
+      setAds(Array.isArray(res.data) ? res.data : []);
+    } catch {
+      setAds([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadAds();
+  }, []);
+
+  const handleCreate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title.trim() || !imageUrl) {
+      ui.toast('Title and banner image are required', 'error');
+      return;
+    }
+    setSaving(true);
+    try {
+      await adsApi.create({ title: title.trim(), image_url: imageUrl, link_url: linkUrl.trim() || undefined, placement, is_active: true });
+      ui.toast('Ad created!', 'success');
+      setTitle('');
+      setImageUrl('');
+      setLinkUrl('');
+      loadAds();
+    } catch (err: any) {
+      ui.toast(err.response?.data?.error || 'Failed to create ad', 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const toggleActive = async (ad: any) => {
+    try {
+      await adsApi.update(ad.id, { is_active: !ad.is_active });
+      setAds(prev => prev.map(item => item.id === ad.id ? { ...item, is_active: !ad.is_active } : item));
+    } catch {
+      ui.toast('Failed to update ad', 'error');
+    }
+  };
+
+  const handleDelete = async (id: number) => {
+    const ok = await ui.confirm('Delete this advertisement?', 'Delete Ad');
+    if (!ok) return;
+    try {
+      await adsApi.delete(id);
+      setAds(prev => prev.filter(a => a.id !== id));
+      ui.toast('Ad deleted', 'success');
+    } catch {
+      ui.toast('Failed to delete ad', 'error');
+    }
+  };
+
+  return (
+    <div className="space-y-8">
+      <header>
+        <h1 className="text-3xl font-black text-slate-900">Ads Management</h1>
+        <p className="text-slate-500 font-medium">Add, pause, or remove sponsor banners across the website.</p>
+      </header>
+
+      <form onSubmit={handleCreate} className="bg-white p-8 rounded-[2.5rem] shadow-sm border border-slate-100 space-y-6">
+        <h2 className="text-xl font-black text-slate-900 flex items-center gap-2">
+          <Plus size={20} className="text-star-red" /> Add New Ad
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="space-y-2">
+            <label className="text-xs font-black text-slate-400 uppercase tracking-widest ml-2">Ad Title</label>
+            <input type="text" required value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. Summer Sale Banner" className="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl font-bold outline-none focus:border-star-red" />
+          </div>
+          <div className="space-y-2">
+            <label className="text-xs font-black text-slate-400 uppercase tracking-widest ml-2">Placement</label>
+            <select value={placement} onChange={e => setPlacement(e.target.value as any)} className="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl font-bold outline-none focus:border-star-red">
+              <option value="header_banner">Header Banner (Top)</option>
+              <option value="sidebar">Sidebar</option>
+              <option value="in_article">In-Article</option>
+            </select>
+          </div>
+          <div className="space-y-2">
+            <label className="text-xs font-black text-slate-400 uppercase tracking-widest ml-2">Target Link (Optional)</label>
+            <input type="url" value={linkUrl} onChange={e => setLinkUrl(e.target.value)} placeholder="https://..." className="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl font-bold outline-none focus:border-star-red" />
+          </div>
+        </div>
+        <ImageUpload label="Ad Banner Image" value={imageUrl} onChange={setImageUrl} />
+        <button type="submit" disabled={saving} className="px-8 py-3.5 bg-star-red text-white font-black rounded-2xl shadow-lg shadow-star-red/20 hover:bg-red-600 transition-all disabled:opacity-50">
+          {saving ? 'Publishing...' : 'Publish Ad'}
+        </button>
+      </form>
+
+      <div className="bg-white rounded-[2.5rem] shadow-sm border border-slate-100 p-8 space-y-6">
+        <h2 className="text-xl font-black text-slate-900">Active &amp; Saved Ads</h2>
+        {loading ? (
+          <p className="text-slate-400 font-bold">Loading ads...</p>
+        ) : ads.length === 0 ? (
+          <p className="text-slate-400 font-bold">No ads added yet.</p>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {ads.map(ad => (
+              <div key={ad.id} className="border border-slate-200 rounded-3xl overflow-hidden bg-slate-50 flex flex-col">
+                <img src={ad.image_url} alt={ad.title} className="w-full h-40 object-cover bg-white" />
+                <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="font-black text-slate-900 truncate">{ad.title}</h3>
+                      <span className={cn("px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase", ad.is_active ? "bg-emerald-100 text-emerald-700" : "bg-slate-200 text-slate-600")}>
+                        {ad.is_active ? 'Active' : 'Paused'}
+                      </span>
+                    </div>
+                    <p className="text-xs font-bold text-slate-500 mt-1 uppercase">{ad.placement.replace('_', ' ')}</p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button onClick={() => toggleActive(ad)} className="flex-1 py-2 rounded-xl bg-white border border-slate-200 text-xs font-black text-slate-700 hover:bg-slate-100 transition-colors">
+                      {ad.is_active ? 'Pause' : 'Activate'}
+                    </button>
+                    <button onClick={() => handleDelete(ad.id)} className="p-2 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 transition-colors" title="Delete Ad">
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
 
 const AdminEPaper = () => {
   const [editions, setEditions] = useState<any[]>([]);
@@ -7543,6 +7734,7 @@ export default function App() {
             <Route path="/admin/employees/edit/:id" element={<RequireAuth role="admin"><AdminEmployeeEdit /></RequireAuth>} />
             <Route path="/admin/cms" element={<RequireAuth role="admin"><AdminCMS /></RequireAuth>} />
             <Route path="/admin/epaper" element={<RequireAuth role="admin"><AdminEPaper /></RequireAuth>} />
+            <Route path="/admin/ads" element={<RequireAuth role="admin"><AdminAds /></RequireAuth>} />
             <Route path="/admin/breaking-news" element={<RequireAuth role="admin"><AdminBreakingNews /></RequireAuth>} />
 
             {/* Employee Routes */}
