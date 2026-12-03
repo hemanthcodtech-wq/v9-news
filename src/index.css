@@ -1,0 +1,239 @@
+@import url('https://fonts.googleapis.com/css2?family=Ramabhadra&family=NTR&family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-brand: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-telugu-heading: "Ramabhadra", sans-serif;
+  --font-telugu-body: "NTR", sans-serif;
+  
+  /* Enhanced V9 Studio News Palette (derived from logo: #4700ff, #fa0a0d, #fedf0a, #000000) */
+  --color-star-red: #E11D24;
+  --color-star-blue: #1E1B84;
+  --color-star-gray: #F8FAFC;
+  --color-v9-electric: #3730D9;
+  --color-v9-gold: #FACC15;
+  --color-v9-dark: #0A0D18;
+}
+
+@utility scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+body {
+  background-color: #ffffff !important;
+  @apply text-slate-900 font-telugu-body font-normal antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-telugu-heading);
+  font-weight: 500;
+}
+
+.font-brand {
+  font-family: var(--font-brand);
+}
+
+.v9-accent-strip {
+  background: linear-gradient(90deg, #1E1B84 0%, #3730D9 35%, #E11D24 70%, #FACC15 100%);
+}
+
+.news-card-hover {
+  @apply transition-all duration-300 hover:shadow-xl hover:shadow-slate-200/70 hover:-translate-y-1;
+}
+
+.breaking-news-ticker {
+  @apply bg-star-red text-white py-2 overflow-hidden whitespace-nowrap;
+}
+
+.nav-link {
+  @apply px-3 py-2 text-sm font-medium hover:text-star-red transition-colors;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Rich content formatting for articles and editors */
+.rich-content ul {
+  list-style-type: disc;
+  padding-left: 1.5rem;
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+}
+
+.rich-content ol {
+  list-style-type: decimal;
+  padding-left: 1.5rem;
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+}
+
+.rich-content li {
+  margin-bottom: 0.5rem;
+}
+
+.rich-content h1 {
+  font-size: 2.75rem;
+  font-weight: 600;
+  margin-top: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.rich-content h2 {
+  font-size: 2.25rem;
+  font-weight: 600;
+  margin-top: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.rich-content h3 {
+  font-size: 1.75rem;
+  font-weight: 600;
+  margin-top: 1.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.rich-content h4 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.rich-content p {
+  margin-bottom: 1rem;
+}
+
+.rich-content img {
+  border-radius: 0.75rem;
+  margin-top: 1.5rem;
+  margin-bottom: 1.5rem;
+  max-width: 100%;
+}
+
+.red-tagline {
+  color: #E11D24 !important;
+  font-weight: 800 !important;
+  display: inline !important;
+  font-size: inherit !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Quill / Rich Text Styles */
+.ql-editor {
+  min-height: 500px;
+  padding: 3rem !important;
+  font-family: var(--font-telugu-heading);
+  line-height: 1.8;
+  color: #475569; /* slate-600 to match frontend */
+}
+
+.ql-editor p {
+  margin-bottom: 1rem;
+}
+
+.ql-video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin: 1.5rem 0;
+  border-radius: 1.5rem;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+  background: #000;
+  border: none;
+}
+
+.ql-editor img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.5rem 0;
+  border-radius: 1rem;
+}
+
+.ql-editor ul, .ql-editor ol {
+  padding-left: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.ql-editor ul {
+  list-style-type: disc;
+}
+
+.ql-editor ol {
+  list-style-type: decimal;
+}
+
+/* Fix Quill Toolbar Alignment */
+.ql-toolbar.ql-snow {
+  border: none !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+  background: #f8fafc !important;
+  padding: 0.75rem !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 0.5rem !important;
+  border-top-left-radius: 1rem !important;
+  border-top-right-radius: 1rem !important;
+}
+
+.ql-toolbar.ql-snow .ql-formats {
+  margin-right: 0.5rem !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.25rem !important;
+}
+
+.ql-container.ql-snow {
+  border: none !important;
+  font-family: inherit !important;
+}
+
+.ql-snow .ql-picker.ql-header {
+  width: 120px !important;
+}
+
+.ql-snow .ql-tooltip {
+  z-index: 1000 !important;
+  border-radius: 0.75rem !important;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1) !important;
+}
+
+@keyframes bounce-slow {
+  0%, 100% {
+    transform: translateY(-10%);
+    animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
+  }
+  50% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+  }
+}
+
+.animate-bounce-slow {
+  animation: bounce-slow 3s infinite;
+}
+
+/* Backend Rich Editor Overrides */
+.backend-rich-editor .ql-editor { font-size: 1.5rem !important; }
+.backend-rich-editor .ql-editor.ql-blank::before { font-size: 1.5rem !important; }

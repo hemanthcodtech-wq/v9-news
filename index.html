@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>V9 Studio News - Our News For You</title>
+    <link rel="icon" type="image/png" href="/v9_logo.png" />
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://v9studionews.com/" />
+    <meta property="og:title" content="V9 Studio News - Our News For You" />
+    <meta property="og:description" content="V9 Studio News - Our News For You. Latest breaking news, regional updates, cinema, sports, and e-paper." />
+    <meta property="og:image" content="https://v9studionews.com/v9_logo.png" />
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content="https://v9studionews.com/" />
+    <meta property="twitter:title" content="V9 Studio News - Our News For You" />
+    <meta property="twitter:description" content="V9 Studio News - Our News For You. Latest breaking news, regional updates, cinema, sports, and e-paper." />
+    <meta property="twitter:image" content="https://v9studionews.com/v9_logo.png" />
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#1E1B84" />
+    <link rel="apple-touch-icon" href="/v9_logo.png" />
+    <!-- PDF.js for E-Paper extraction -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+      var pdfjsLib = window['pdfjs-dist/build/pdf'];
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+
