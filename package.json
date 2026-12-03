@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
+    "postinstall": "vite build",
     "start": "node server.js",
     "init-db": "node server/init-db.cjs",
     "seed-districts": "node server/seed-districts.cjs",
