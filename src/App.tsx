@@ -630,7 +630,7 @@ const Header = ({ onMenuToggle }: { onMenuToggle: () => void }) => {
                 timeZone: 'Asia/Kolkata'
               }).format(new Date())}
             </span>
-            <span className="hidden md:flex items-center gap-1.5 text-slate-200"><MapPin size={14} className="text-v9-gold" /> తెలంగాణ &amp; ఆంధ్రప్రదేశ్</span>
+            <span className="hidden md:flex items-center gap-1.5 text-slate-200"><MapPin size={14} className="text-v9-gold" /> Telangana and Andhra Pradesh</span>
           </div>
           <div className="flex gap-4 items-center">
             <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/10 border border-v9-gold/30 text-[11px] font-brand font-bold uppercase tracking-widest text-v9-gold">
@@ -890,12 +890,9 @@ const Footer = () => {
         </div>
       </div>
       <div className="text-center mt-8 border-t border-white/10 pt-8 pb-4">
-        <p className="text-xs text-slate-500 font-brand font-semibold mb-2">
+        <p className="text-xs text-slate-500 font-brand font-semibold">
           © {new Date().getFullYear()} V9 Studio News • Our News For You
         </p>
-        <a href="https://www.codtechitsolutions.com/" target="_blank" rel="noopener noreferrer" className="text-slate-300 font-bold hover:text-v9-gold hover:underline text-sm transition-colors">
-          Developed by @Codtechitsolutions.com
-        </a>
       </div>
       <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="fixed bottom-8 right-8 bg-star-red hover:bg-star-blue text-white p-3.5 rounded-full shadow-2xl shadow-star-red/30 transition-all z-40 active:scale-95"><ArrowUp size={22} /></button>
     </footer>
