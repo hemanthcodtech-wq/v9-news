@@ -3,6 +3,7 @@
 -- 1. Users Table (Admin & Employees - Staff)
 CREATE TABLE IF NOT EXISTS users (
     id VARCHAR(50) PRIMARY KEY,
+    emp_id VARCHAR(50) UNIQUE NULL,
     name VARCHAR(255) NOT NULL,
     email VARCHAR(255) UNIQUE NOT NULL,
     password_hash VARCHAR(255) NOT NULL,

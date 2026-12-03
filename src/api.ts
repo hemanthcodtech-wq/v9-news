@@ -150,6 +150,11 @@ export const settingsApi = {
   update: (data: Record<string, string>) => api.put('/settings', data),
 };
 
+// ---- Public Editors ----
+export const editorsApi = {
+  getAll: (q?: string) => api.get('/editors', { params: q ? { q } : undefined }),
+};
+
 // ---- File Upload ----
 export const uploadApi = {
   upload: (file: File) => {

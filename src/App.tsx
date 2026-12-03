@@ -115,7 +115,8 @@ import {
   videoApi,
   uploadApi,
   savedApi,
-  settingsApi
+  settingsApi,
+  editorsApi
 } from "./api";
 import api from "./api";
 import * as pdfjsLib from 'pdfjs-dist';
@@ -822,6 +823,16 @@ const Header = ({ onMenuToggle }: { onMenuToggle: () => void }) => {
             >
               <Newspaper size={15} className={location.pathname === '/epaper' ? "text-star-red" : "text-v9-gold"} />
               <span>ఈ-పేపర్</span>
+            </Link>
+            <Link
+              to="/check-editors"
+              className={cn(
+                "px-3.5 py-3 text-sm font-black transition-all hover:bg-white/10 text-white border-b-2 border-transparent flex items-center gap-1.5",
+                location.pathname === '/check-editors' && "bg-white text-star-blue border-b-v9-gold shadow-sm"
+              )}
+            >
+              <Users size={15} className={location.pathname === '/check-editors' ? "text-star-red" : "text-v9-gold"} />
+              <span>Check Editors</span>
             </Link>
           </div>
         </nav>
@@ -2225,6 +2236,112 @@ const MobileNewsFeed = () => {
           </SwiperSlide>
         ))}
       </Swiper>
+    </div>
+  );
+};
+
+const CheckEditorsPage = () => {
+  const [editors, setEditors] = useState<any[]>([]);
+  const [query, setQuery] = useState('');
+  const [loading, setLoading] = useState(true);
+
+  const loadEditors = async (q = '') => {
+    setLoading(true);
+    try {
+      const res = await editorsApi.getAll(q.trim() || undefined);
+      setEditors(Array.isArray(res.data) ? res.data : []);
+    } catch (err) {
+      console.error('Error fetching editors:', err);
+      setEditors([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadEditors();
+  }, []);
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    loadEditors(query);
+  };
+
+  return (
+    <div className="max-w-5xl mx-auto px-4 py-12 space-y-10">
+      <div className="text-center space-y-3">
+        <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-star-blue/10 text-star-blue text-xs font-brand font-extrabold uppercase tracking-widest">
+          <CheckCircle size={14} className="text-star-red" /> Official Verification
+        </span>
+        <h1 className="text-3xl md:text-5xl font-brand font-extrabold text-slate-900">
+          Check <span className="text-star-red">Editors</span>
+        </h1>
+        <p className="text-slate-500 font-medium max-w-xl mx-auto text-sm md:text-base">
+          Verify official V9 Studio News editors and reporters by Employee ID or Name.
+        </p>
+      </div>
+
+      <form onSubmit={handleSearch} className="max-w-xl mx-auto flex gap-3">
+        <div className="relative flex-1">
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search by Employee ID (e.g. V9-101) or Name..."
+            className="w-full pl-11 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-slate-800 focus:bg-white focus:ring-2 focus:ring-star-blue/30 focus:border-star-blue outline-none transition-all"
+          />
+        </div>
+        <button
+          type="submit"
+          className="px-6 py-3.5 bg-star-blue hover:bg-star-red text-white font-brand font-extrabold rounded-2xl shadow-lg transition-all active:scale-95"
+        >
+          Verify
+        </button>
+      </form>
+
+      {loading ? (
+        <div className="flex justify-center py-16">
+          <div className="animate-spin rounded-full h-10 w-10 border-4 border-star-red border-t-transparent" />
+        </div>
+      ) : editors.length === 0 ? (
+        <div className="text-center py-16 bg-slate-50 rounded-3xl border border-slate-200/80 space-y-2">
+          <Users size={36} className="mx-auto text-slate-300" />
+          <p className="text-slate-600 font-bold">No matching editors found.</p>
+          <p className="text-xs text-slate-400 font-medium">Check the Employee ID or try searching by name.</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {editors.map((ed) => (
+            <div key={ed.id} className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm hover:shadow-xl transition-all flex flex-col gap-4">
+              <div className="flex items-center gap-4">
+                <img
+                  src={ed.avatar || '/v9_logo.png'}
+                  alt={ed.name}
+                  className="w-14 h-14 rounded-2xl object-cover border border-slate-200 bg-slate-50 shrink-0"
+                />
+                <div className="min-w-0 flex-1">
+                  <h3 className="font-brand font-extrabold text-lg text-slate-900 truncate">{ed.name}</h3>
+                  <div className="flex items-center gap-2 mt-0.5">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-black border border-emerald-200">
+                      <CheckCircle size={11} /> Verified
+                    </span>
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      {ed.role === 'admin' ? 'Chief Editor' : 'Editor / Reporter'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold">
+                <span className="text-slate-400 uppercase tracking-wider">Employee ID</span>
+                <span className="px-3 py-1 rounded-lg bg-star-blue/10 text-star-blue font-brand font-extrabold">
+                  {ed.emp_id || 'Assigned'}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 };
@@ -4512,6 +4629,7 @@ const AdminAddEmployee = () => {
   const navigate = useNavigate();
   const { categories, fetchCategories } = useData();
   const ui = useUi();
+  const [empId, setEmpId] = useState('');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -4526,7 +4644,7 @@ const AdminAddEmployee = () => {
     e.preventDefault();
     setLoading(true);
     try {
-      await userApi.create({ name, email, password, allowed_categories: selectedCats });
+      await userApi.create({ emp_id: empId.trim() || undefined, name, email, password, allowed_categories: selectedCats });
       ui.toast('Employee created successfully!', 'success');
       navigate('/admin/employees');
     } catch (err) {
@@ -4581,7 +4699,11 @@ const AdminAddEmployee = () => {
       </header>
 
       <form onSubmit={handleSubmit} className="space-y-8 pb-20">
-        <div className="bg-white p-8 rounded-[2.5rem] shadow-sm border border-slate-100 grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="bg-white p-8 rounded-[2.5rem] shadow-sm border border-slate-100 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="space-y-2">
+            <label className="text-xs font-black text-slate-400 uppercase tracking-widest ml-2">Employee ID</label>
+            <input type="text" placeholder="e.g. V9-101" value={empId} onChange={e => setEmpId(e.target.value)} className="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl focus:outline-none focus:border-star-red transition-all font-bold" />
+          </div>
           <div className="space-y-2">
             <label className="text-xs font-black text-slate-400 uppercase tracking-widest ml-2">Full Name</label>
             <input type="text" required value={name} onChange={e => setName(e.target.value)} className="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl focus:outline-none focus:border-star-red transition-all font-bold" />
@@ -4768,6 +4890,7 @@ const AdminEmployeeEdit = () => {
   const ui = useUi();
    const { categories, fetchCategories } = useData();
   const [emp, setEmp] = useState<any>(null);
+  const [empId, setEmpId] = useState('');
   const [selected, setSelected] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -4785,6 +4908,7 @@ const AdminEmployeeEdit = () => {
         const found = list.find((u: any) => String(u.id) === String(id));
         if (m) {
           setEmp(found || null);
+          setEmpId(found?.emp_id || '');
           const current = Array.isArray(found?.allowedCategories)
             ? found.allowedCategories
             : (Array.isArray(found?.allowed_categories) ? found.allowed_categories : []);
@@ -4807,8 +4931,8 @@ const AdminEmployeeEdit = () => {
     if (!id) return;
     setSaving(true);
     try {
-      await userApi.update(String(id), { allowed_categories: selected });
-      ui.toast('Permissions updated', 'success');
+      await userApi.update(String(id), { emp_id: empId.trim() || null, allowed_categories: selected });
+      ui.toast('Employee updated', 'success');
       navigate('/admin/employees');
     } catch (err: any) {
       ui.toast(err.response?.data?.error || 'Update failed', 'error');
@@ -4851,6 +4975,16 @@ const AdminEmployeeEdit = () => {
           <div className="min-w-0">
             <h1 className="text-xl md:text-3xl font-black text-slate-900 truncate">Assign Categories</h1>
             <p className="text-xs md:text-sm text-slate-500 font-medium truncate">{emp.name} • {emp.email}</p>
+            <div className="mt-2 flex items-center gap-2">
+              <span className="text-[11px] font-black text-slate-400 uppercase tracking-wider">Emp ID:</span>
+              <input
+                type="text"
+                value={empId}
+                onChange={(e) => setEmpId(e.target.value)}
+                placeholder="e.g. V9-101"
+                className="px-3 py-1 text-xs font-bold bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-star-red"
+              />
+            </div>
           </div>
         </div>
         <div className="flex items-center gap-2 sm:gap-4">
@@ -7357,6 +7491,7 @@ export default function App() {
             <Route path="/saved" element={<SavedArticles />} />
             <Route path="/about" element={<StaticPage slug="about" title="మా గురించి (About Us)" />} />
             <Route path="/epaper" element={<EPaperPage />} />
+            <Route path="/check-editors" element={<CheckEditorsPage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/login" element={<UserLogin />} />
             <Route path="/profile" element={<ProfilePage />} />
@@ -7482,6 +7617,21 @@ export default function App() {
                       </div>
                     );
                   })}
+                  <div className="border-b last:border-0">
+                    <div className="flex justify-between items-center px-6 py-4 hover:bg-slate-50 group">
+                      <Link
+                        to="/check-editors"
+                        onClick={() => setIsMenuOpen(false)}
+                        className="font-black text-slate-700 group-hover:text-star-red transition-colors flex-1 flex items-center gap-3"
+                      >
+                        <span className="w-8 h-8 rounded-lg bg-star-blue/10 text-star-blue group-hover:bg-star-red group-hover:text-white flex items-center justify-center transition-colors shrink-0">
+                          <Users size={16} />
+                        </span>
+                        <span>Check Editors</span>
+                      </Link>
+                      <ChevronRight size={18} className="text-gray-300 group-hover:text-star-red" />
+                    </div>
+                  </div>
                   <div className="border-b last:border-0">
                     <div className="flex justify-between items-center px-6 py-4 hover:bg-slate-50 group">
                       <Link

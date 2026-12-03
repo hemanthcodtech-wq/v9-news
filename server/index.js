@@ -813,6 +813,11 @@ app.post('/api/articles/:id/share', async (req, res) => {
   } catch (e) { }
 
   try {
+    await pool.query("ALTER TABLE users ADD COLUMN emp_id VARCHAR(50) UNIQUE NULL");
+    console.log('Added emp_id column to users');
+  } catch (e) { }
+
+  try {
     await pool.query(`
       CREATE TABLE IF NOT EXISTS epaper_clips (
         id VARCHAR(100) PRIMARY KEY,
@@ -1047,11 +1052,31 @@ app.put('/api/settings', authenticateToken, requireAdmin, async (req, res) => {
 });
 
 // ============================================
+// PUBLIC EDITORS DIRECTORY / VERIFICATION ROUTE
+// ============================================
+app.get('/api/editors', async (req, res) => {
+  try {
+    const q = (req.query.q || '').toString().trim();
+    let sql = "SELECT id, emp_id, name, role, status, avatar, joined_date FROM users WHERE status = 'active'";
+    const params = [];
+    if (q) {
+      sql += ' AND (emp_id LIKE ? OR name LIKE ?)';
+      params.push(`%${q}%`, `%${q}%`);
+    }
+    sql += ' ORDER BY joined_date DESC, name ASC';
+    const [rows] = await pool.query(sql, params);
+    res.json(rows);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ============================================
 // USER (STAFF) MANAGEMENT ROUTES
 // ============================================
 app.get('/api/users', authenticateToken, requireAdmin, async (req, res) => {
   try {
-    const [rows] = await pool.query('SELECT id, name, email, role, status, avatar, joined_date, allowed_categories FROM users');
+    const [rows] = await pool.query('SELECT id, emp_id, name, email, role, status, avatar, joined_date, allowed_categories FROM users');
     res.json(rows);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -1059,17 +1084,18 @@ app.get('/api/users', authenticateToken, requireAdmin, async (req, res) => {
 });
 
 app.post('/api/users', authenticateToken, requireAdmin, async (req, res) => {
-  const { name, email, password, role, allowed_categories } = req.body;
+  const { emp_id, name, email, password, role, allowed_categories } = req.body;
   try {
     const userId = 'u_' + Date.now();
     const hash = await bcrypt.hash(password, 10);
     const joinedDate = new Date().toISOString().split('T')[0];
+    const cleanEmpId = emp_id && String(emp_id).trim() ? String(emp_id).trim() : null;
 
     await pool.query(
-      'INSERT INTO users (id, name, email, password_hash, role, joined_date, allowed_categories) VALUES (?, ?, ?, ?, ?, ?, ?)',
-      [userId, name, email, hash, role || 'employee', joinedDate, JSON.stringify(allowed_categories || [])]
+      'INSERT INTO users (id, emp_id, name, email, password_hash, role, joined_date, allowed_categories) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+      [userId, cleanEmpId, name, email, hash, role || 'employee', joinedDate, JSON.stringify(allowed_categories || [])]
     );
-    res.status(201).json({ id: userId });
+    res.status(201).json({ id: userId, emp_id: cleanEmpId });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -1089,6 +1115,9 @@ app.put('/api/users/:id', authenticateToken, requireAdmin, async (req, res) => {
       } else if (key === 'allowed_categories') {
         updates.push('allowed_categories = ?');
         params.push(JSON.stringify(value || []));
+      } else if (key === 'emp_id') {
+        updates.push('emp_id = ?');
+        params.push(value && String(value).trim() ? String(value).trim() : null);
       } else if (['name', 'email', 'role', 'status', 'avatar'].includes(key)) {
         updates.push(`${key} = ?`);
         params.push(value);
