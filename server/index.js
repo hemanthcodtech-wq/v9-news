@@ -69,8 +69,12 @@ if (fs.existsSync(distDir)) {
 
 // Ensure uploads directory exists
 const uploadsDir = path.resolve(__dirname, 'uploads');
-if (!fs.existsSync(uploadsDir)) {
-  fs.mkdirSync(uploadsDir, { recursive: true });
+try {
+  if (!fs.existsSync(uploadsDir)) {
+    fs.mkdirSync(uploadsDir, { recursive: true });
+  }
+} catch (err) {
+  console.warn('Could not create uploads directory:', err.message);
 }
 
 // Multer config
@@ -110,6 +114,15 @@ pool.query('SHOW TABLES').then(([rows]) => {
   console.log('Database connected. Tables found:', rows.map(r => Object.values(r)[0]));
 }).catch(err => {
   console.error('Database connection failed:', err);
+});
+
+app.get('/api/health', async (req, res) => {
+  try {
+    await pool.query('SELECT 1');
+    res.json({ ok: true, db: 'connected' });
+  } catch (err) {
+    res.status(200).json({ ok: true, db: 'disconnected', error: err.message });
+  }
 });
 
 // ============================================

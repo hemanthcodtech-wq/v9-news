@@ -28,6 +28,7 @@ CREATE TABLE IF NOT EXISTS categories (
 CREATE TABLE IF NOT EXISTS articles (
     id INT AUTO_INCREMENT PRIMARY KEY,
     title TEXT NOT NULL,
+    slug VARCHAR(255) DEFAULT NULL,
     category_id VARCHAR(50) NOT NULL,
     image TEXT,
     excerpt TEXT,
@@ -45,6 +46,7 @@ CREATE TABLE IF NOT EXISTS articles (
     comments_count INT DEFAULT 0,
     shares_count INT DEFAULT 0,
     location VARCHAR(255) DEFAULT NULL,
+    INDEX idx_slug (slug),
     INDEX idx_category (category_id),
     INDEX idx_status (status),
     INDEX idx_author (author_id),
@@ -104,6 +106,7 @@ CREATE TABLE IF NOT EXISTS epaper_page_images (
 CREATE TABLE IF NOT EXISTS breaking_news (
     id INT AUTO_INCREMENT PRIMARY KEY,
     text TEXT NOT NULL,
+    article_id INT NULL,
     is_active BOOLEAN DEFAULT TRUE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_active (is_active)
@@ -185,4 +188,24 @@ CREATE TABLE IF NOT EXISTS settings (
     setting_key VARCHAR(191) PRIMARY KEY,
     setting_value TEXT NULL,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+-- 16. Article Categories (Multi-category mapping)
+CREATE TABLE IF NOT EXISTS article_categories (
+    article_id INT NOT NULL,
+    category_id VARCHAR(50) NOT NULL,
+    PRIMARY KEY (article_id, category_id),
+    FOREIGN KEY (article_id) REFERENCES articles(id) ON DELETE CASCADE,
+    FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE
+);
+
+-- 17. E-Paper Clips
+CREATE TABLE IF NOT EXISTS epaper_clips (
+    id VARCHAR(100) PRIMARY KEY,
+    edition_id INT NOT NULL,
+    page_no INT NOT NULL,
+    image_url TEXT NOT NULL,
+    clip_rect JSON NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (edition_id) REFERENCES epaper_editions(id) ON DELETE CASCADE
 );
