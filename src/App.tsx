@@ -4633,6 +4633,7 @@ const AdminAddEmployee = () => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [avatar, setAvatar] = useState('');
   const [selectedCats, setSelectedCats] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -4644,7 +4645,7 @@ const AdminAddEmployee = () => {
     e.preventDefault();
     setLoading(true);
     try {
-      await userApi.create({ emp_id: empId.trim() || undefined, name, email, password, allowed_categories: selectedCats });
+      await userApi.create({ emp_id: empId.trim() || undefined, name, email, password, avatar: avatar || undefined, allowed_categories: selectedCats });
       ui.toast('Employee created successfully!', 'success');
       navigate('/admin/employees');
     } catch (err) {
@@ -4715,6 +4716,9 @@ const AdminAddEmployee = () => {
           <div className="space-y-2">
             <label className="text-xs font-black text-slate-400 uppercase tracking-widest ml-2">Password</label>
             <input type="password" required value={password} onChange={e => setPassword(e.target.value)} className="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl focus:outline-none focus:border-star-red transition-all font-bold" />
+          </div>
+          <div className="md:col-span-2 lg:col-span-4">
+            <ImageUpload label="Editor / Employee Photo" value={avatar} onChange={setAvatar} />
           </div>
         </div>
 
@@ -4891,6 +4895,7 @@ const AdminEmployeeEdit = () => {
    const { categories, fetchCategories } = useData();
   const [emp, setEmp] = useState<any>(null);
   const [empId, setEmpId] = useState('');
+  const [avatar, setAvatar] = useState('');
   const [selected, setSelected] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -4909,6 +4914,7 @@ const AdminEmployeeEdit = () => {
         if (m) {
           setEmp(found || null);
           setEmpId(found?.emp_id || '');
+          setAvatar(found?.avatar || '');
           const current = Array.isArray(found?.allowedCategories)
             ? found.allowedCategories
             : (Array.isArray(found?.allowed_categories) ? found.allowed_categories : []);
@@ -4931,7 +4937,7 @@ const AdminEmployeeEdit = () => {
     if (!id) return;
     setSaving(true);
     try {
-      await userApi.update(String(id), { emp_id: empId.trim() || null, allowed_categories: selected });
+      await userApi.update(String(id), { emp_id: empId.trim() || null, avatar: avatar || null, allowed_categories: selected });
       ui.toast('Employee updated', 'success');
       navigate('/admin/employees');
     } catch (err: any) {
@@ -4984,6 +4990,9 @@ const AdminEmployeeEdit = () => {
                 placeholder="e.g. V9-101"
                 className="px-3 py-1 text-xs font-bold bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-star-red"
               />
+            </div>
+            <div className="mt-3 max-w-sm">
+              <ImageUpload label="Editor / Employee Photo" value={avatar} onChange={setAvatar} />
             </div>
           </div>
         </div>

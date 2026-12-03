@@ -1084,7 +1084,7 @@ app.get('/api/users', authenticateToken, requireAdmin, async (req, res) => {
 });
 
 app.post('/api/users', authenticateToken, requireAdmin, async (req, res) => {
-  const { emp_id, name, email, password, role, allowed_categories } = req.body;
+  const { emp_id, name, email, password, role, avatar, allowed_categories } = req.body;
   try {
     const userId = 'u_' + Date.now();
     const hash = await bcrypt.hash(password, 10);
@@ -1092,8 +1092,8 @@ app.post('/api/users', authenticateToken, requireAdmin, async (req, res) => {
     const cleanEmpId = emp_id && String(emp_id).trim() ? String(emp_id).trim() : null;
 
     await pool.query(
-      'INSERT INTO users (id, emp_id, name, email, password_hash, role, joined_date, allowed_categories) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-      [userId, cleanEmpId, name, email, hash, role || 'employee', joinedDate, JSON.stringify(allowed_categories || [])]
+      'INSERT INTO users (id, emp_id, name, email, password_hash, role, avatar, joined_date, allowed_categories) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      [userId, cleanEmpId, name, email, hash, role || 'employee', avatar || null, joinedDate, JSON.stringify(allowed_categories || [])]
     );
     res.status(201).json({ id: userId, emp_id: cleanEmpId });
   } catch (err) {
