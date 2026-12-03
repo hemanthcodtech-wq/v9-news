@@ -101,7 +101,7 @@ export const DEFAULT_SETTINGS = {
   facebook_url: "https://www.facebook.com/",
   twitter_url: "https://x.com/v9studionews",
   instagram_url: "https://www.instagram.com/v9studionews/",
-  youtube_url: "https://www.youtube.com/@v9studionews",
+  youtube_url: "https://www.youtube.com/@V9STUDIONEWS",
   whatsapp_channel_url: "https://whatsapp.com/channel/",
   whatsapp_number: "919666456689",
   contact_phone: "+919666456689",
