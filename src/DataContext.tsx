@@ -18,8 +18,8 @@ export interface BreakingNews {
 }
 
 const DEFAULT_CATEGORIES: Category[] = [
-  { id: 'telangana', name: 'తెలంగాణ', path: '/category/telangana', sort_order: 1, is_header: true },
-  { id: 'andhra', name: 'ఆంధ్రప్రదేశ్', path: '/category/andhra', sort_order: 2, is_header: true },
+  { id: 'andhra', name: 'ఆంధ్రప్రదేశ్', path: '/category/andhra', sort_order: 1, is_header: true },
+  { id: 'telangana', name: 'తెలంగాణ', path: '/category/telangana', sort_order: 2, is_header: true },
   { id: 'politics', name: 'రాజకీయాలు', path: '/category/politics', sort_order: 3, is_header: true },
   { id: 'breaking', name: 'బ్రేకింగ్ న్యూస్', path: '/category/breaking', sort_order: 4, is_header: true },
   { id: 'crime', name: 'క్రైమ్', path: '/category/crime', sort_order: 5, is_header: true },
@@ -103,9 +103,9 @@ export const DEFAULT_SETTINGS = {
   instagram_url: "https://www.instagram.com/v9studionews/",
   youtube_url: "https://www.youtube.com/@v9studionews",
   whatsapp_channel_url: "https://whatsapp.com/channel/",
-  whatsapp_number: "919493264123",
-  contact_phone: "+919493264123",
-  contact_email: "contact@v9studionews.com"
+  whatsapp_number: "919666456689",
+  contact_phone: "+919666456689",
+  contact_email: "v9studionews@gmail.com"
 };
 
 interface DataContextType {

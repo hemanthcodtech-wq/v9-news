@@ -42,8 +42,8 @@ async function init() {
 
   // Seed default categories
   const categories = [
-    ['telangana', 'తెలంగాణ', '/category/telangana', null, 1, true],
-    ['andhra', 'ఆంధ్రప్రదేశ్', '/category/andhra', null, 2, true],
+    ['andhra', 'ఆంధ్రప్రదేశ్', '/category/andhra', null, 1, true],
+    ['telangana', 'తెలంగాణ', '/category/telangana', null, 2, true],
     ['politics', 'రాజకీయాలు', '/category/politics', null, 3, true],
     ['breaking', 'బ్రేకింగ్ న్యూస్', '/category/breaking', null, 4, true],
     ['crime', 'క్రైమ్', '/category/crime', null, 5, true],

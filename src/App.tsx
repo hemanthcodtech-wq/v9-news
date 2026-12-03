@@ -727,8 +727,8 @@ const Header = ({ onMenuToggle }: { onMenuToggle: () => void }) => {
           <div className="container mx-auto flex justify-center flex-wrap">
             {(() => {
               const fallbackNav = [
-                { id: 'telangana', name: 'తెలంగాణ', path: '/category/telangana', is_header: true, sort_order: 1 },
-                { id: 'andhra', name: 'ఆంధ్రప్రదేశ్', path: '/category/andhra', is_header: true, sort_order: 2 },
+                { id: 'andhra', name: 'ఆంధ్రప్రదేశ్', path: '/category/andhra', is_header: true, sort_order: 1 },
+                { id: 'telangana', name: 'తెలంగాణ', path: '/category/telangana', is_header: true, sort_order: 2 },
                 { id: 'politics', name: 'రాజకీయాలు', path: '/category/politics', is_header: true, sort_order: 3 },
                 { id: 'breaking', name: 'బ్రేకింగ్ న్యూస్', path: '/category/breaking', is_header: true, sort_order: 4 },
                 { id: 'crime', name: 'క్రైమ్', path: '/category/crime', is_header: true, sort_order: 5 },
@@ -2358,7 +2358,7 @@ const ContactPage = () => {
       return;
     }
     const text = `Name: ${formData.name}\nMessage: ${formData.message}`;
-    const url = `https://wa.me/${settings.whatsapp_number || '919493264123'}?text=${encodeURIComponent(text)}`;
+    const url = `https://wa.me/${settings.whatsapp_number || '919666456689'}?text=${encodeURIComponent(text)}`;
     window.open(url, '_blank');
   };
 
@@ -2403,14 +2403,37 @@ const ContactPage = () => {
           </a>
 
           <div className="grid grid-cols-2 gap-4">
-            <a href={`tel:${settings.contact_phone || DEFAULT_SETTINGS.contact_phone}`} className="flex flex-col items-center gap-3 p-6 bg-gray-50 rounded-3xl border border-gray-100 hover:bg-gray-100 transition-all group shadow-sm">
+            <a href={`tel:${settings.contact_phone || DEFAULT_SETTINGS.contact_phone}`} className="flex flex-col items-center gap-2 p-6 bg-gray-50 rounded-3xl border border-gray-100 hover:bg-gray-100 transition-all group shadow-sm text-center">
               <Phone className="text-star-red group-hover:scale-110 transition-transform" size={24} />
               <span className="font-black text-sm text-gray-700">Call Us</span>
+              <span className="text-xs font-bold text-gray-500">+91 9666456689</span>
             </a>
-            <a href={`mailto:${settings.contact_email || DEFAULT_SETTINGS.contact_email}`} className="flex flex-col items-center gap-3 p-6 bg-gray-50 rounded-3xl border border-gray-100 hover:bg-gray-100 transition-all group shadow-sm">
+            <a href={`mailto:${settings.contact_email || DEFAULT_SETTINGS.contact_email}`} className="flex flex-col items-center gap-2 p-6 bg-gray-50 rounded-3xl border border-gray-100 hover:bg-gray-100 transition-all group shadow-sm text-center">
               <Mail className="text-star-red group-hover:scale-110 transition-transform" size={24} />
               <span className="font-black text-sm text-gray-700">Email Us</span>
+              <span className="text-xs font-bold text-gray-500 break-all">v9studionews@gmail.com</span>
             </a>
+          </div>
+
+          <div className="p-6 bg-slate-50 rounded-3xl border border-slate-200/70 space-y-4">
+            <div className="flex items-start gap-3">
+              <MapPin className="text-star-blue shrink-0 mt-1" size={18} />
+              <div>
+                <h4 className="font-black text-xs uppercase tracking-wider text-star-blue">Registered / Corporate Address</h4>
+                <p className="text-sm font-medium text-slate-600 mt-0.5">
+                  9-2-401/, Road No. 4B, Banjara Hills, Hyderabad, Telangana – 500034.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3 pt-3 border-t border-slate-200/70">
+              <Building2 className="text-star-red shrink-0 mt-1" size={18} />
+              <div>
+                <h4 className="font-black text-xs uppercase tracking-wider text-star-red">Branch Office</h4>
+                <p className="text-sm font-medium text-slate-600 mt-0.5">
+                  Door No. 3-19, Arundalpet, Governor Peta, Vijayawada, Andhra Pradesh – 520001.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
 

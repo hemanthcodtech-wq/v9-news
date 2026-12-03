@@ -57,9 +57,26 @@ app.use(cors());
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 
-// Serve uploaded files
+// Serve uploaded files (disk first, then MySQL media_uploads fallback for ephemeral hosts)
+const serveMediaFromDb = async (req, res, next) => {
+  try {
+    const filename = path.basename(req.params.filename || '');
+    if (!filename) return next();
+    const [rows] = await pool.query('SELECT mimetype, data FROM media_uploads WHERE filename = ?', [filename]);
+    if (rows.length > 0 && rows[0].data) {
+      res.setHeader('Content-Type', rows[0].mimetype || 'application/octet-stream');
+      res.setHeader('Cache-Control', 'public, max-age=31536000');
+      return res.send(rows[0].data);
+    }
+  } catch (err) {
+    console.warn('DB media fallback error:', err.message);
+  }
+  next();
+};
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.use('/api/uploads', express.static(path.join(__dirname, 'uploads')));
+app.get('/uploads/:filename', serveMediaFromDb);
+app.get('/api/uploads/:filename', serveMediaFromDb);
 
 // Serve built frontend static assets in unified single-app mode
 const distDir = path.resolve(__dirname, '../dist');
@@ -819,6 +836,18 @@ app.post('/api/articles/:id/share', async (req, res) => {
 
   try {
     await pool.query(`
+      CREATE TABLE IF NOT EXISTS media_uploads (
+        filename VARCHAR(255) PRIMARY KEY,
+        mimetype VARCHAR(100) NOT NULL,
+        data LONGBLOB NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+    console.log('Table media_uploads ensured');
+  } catch (e) { }
+
+  try {
+    await pool.query(`
       CREATE TABLE IF NOT EXISTS epaper_clips (
         id VARCHAR(100) PRIMARY KEY,
         edition_id INT NOT NULL,
@@ -975,6 +1004,19 @@ app.post('/api/upload', authenticateToken, upload.single('file'), async (req, re
     } catch (err) {
       console.warn('Image optimization failed:', err.message);
     }
+  }
+
+  // Persist uploaded file in MySQL so it survives container redeploys
+  try {
+    const storedPath = path.join(uploadsDir, filename);
+    const storedMime = filename.endsWith('.webp') ? 'image/webp' : req.file.mimetype;
+    const fileBuf = fs.readFileSync(storedPath);
+    await pool.query(
+      'INSERT INTO media_uploads (filename, mimetype, data) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE mimetype = VALUES(mimetype), data = VALUES(data)',
+      [filename, storedMime, fileBuf]
+    );
+  } catch (dbErr) {
+    console.warn('Could not persist upload to DB:', dbErr.message);
   }
 
   const url = `/uploads/${filename}`;
