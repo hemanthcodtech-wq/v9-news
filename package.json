@@ -2,10 +2,13 @@
   "name": "react-example",
   "private": true,
   "version": "0.0.0",
-  "main": "index.js",
+  "main": "server/index.js",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
-    "build": "vite build",
+    "build": "vite build && npm --prefix server install --no-audit --no-fund",
+    "start": "node server/index.js",
+    "init-db": "node server/init-db.cjs",
+    "seed-districts": "node server/seed-districts.cjs",
     "preview": "vite preview",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit"

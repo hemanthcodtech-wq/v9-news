@@ -39,7 +39,9 @@ function extractYoutubeUrl(content) {
 }
 
 const multer = require('multer');
-require('dotenv').config();
+const dotenv = require('dotenv');
+dotenv.config({ path: path.resolve(__dirname, '.env') });
+dotenv.config();
 
 const app = express();
 
@@ -58,6 +60,12 @@ app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 // Serve uploaded files
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.use('/api/uploads', express.static(path.join(__dirname, 'uploads')));
+
+// Serve built frontend static assets in unified single-app mode
+const distDir = path.resolve(__dirname, '../dist');
+if (fs.existsSync(distDir)) {
+  app.use(express.static(distDir));
+}
 
 // Ensure uploads directory exists
 const uploadsDir = path.resolve(__dirname, 'uploads');
@@ -1328,6 +1336,18 @@ app.delete('/api/saved/:articleId', authenticateToken, async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
+});
+
+// SPA fallback for all non-API frontend routes
+app.get('*', (req, res) => {
+  if (req.path === '/api' || req.path.startsWith('/api/') || req.path.startsWith('/uploads/')) {
+    return res.status(404).json({ error: 'Not found' });
+  }
+  const indexPath = getIndexHtmlPath();
+  if (fs.existsSync(indexPath)) {
+    return res.sendFile(indexPath);
+  }
+  return res.status(404).send('Frontend build not found. Run npm run build.');
 });
 
 app.listen(PORT, () => {
