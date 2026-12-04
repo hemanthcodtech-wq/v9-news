@@ -289,10 +289,10 @@ app.get('/api/articles', async (req, res) => {
     const countParams = [];
 
     if (category) {
-      query += ' AND a.id IN (SELECT article_id FROM article_categories WHERE category_id = ?)';
-      countQuery += ' AND id IN (SELECT article_id FROM article_categories WHERE category_id = ?)';
-      params.push(category);
-      countParams.push(category);
+      query += ' AND (a.category_id = ? OR a.id IN (SELECT article_id FROM article_categories WHERE category_id = ?))';
+      countQuery += ' AND (category_id = ? OR id IN (SELECT article_id FROM article_categories WHERE category_id = ?))';
+      params.push(category, category);
+      countParams.push(category, category);
     }
     if (search) {
       query += ' AND (a.title LIKE ? OR a.content LIKE ?)';
@@ -1180,14 +1180,11 @@ app.delete('/api/ads/:id', authenticateToken, requireAdmin, async (req, res) => 
 app.get('/api/editors', async (req, res) => {
   try {
     const q = (req.query.q || '').toString().trim();
-    let sql = "SELECT id, emp_id, name, role, status, avatar, joined_date FROM users WHERE status = 'active'";
-    const params = [];
-    if (q) {
-      sql += ' AND (emp_id LIKE ? OR name LIKE ?)';
-      params.push(`%${q}%`, `%${q}%`);
+    if (!q) {
+      return res.json([]);
     }
-    sql += ' ORDER BY joined_date DESC, name ASC';
-    const [rows] = await pool.query(sql, params);
+    const sql = "SELECT id, emp_id, name, role, status, avatar, joined_date FROM users WHERE status = 'active' AND (LOWER(emp_id) = LOWER(?) OR LOWER(email) = LOWER(?)) LIMIT 5";
+    const [rows] = await pool.query(sql, [q, q]);
     res.json(rows);
   } catch (err) {
     res.status(500).json({ error: err.message });

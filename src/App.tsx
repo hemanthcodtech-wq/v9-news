@@ -870,28 +870,41 @@ const Footer = () => {
             </div>
           </div>
           <div>
-            <h4 className="font-black text-lg mb-6 border-b border-white/10 pb-2 text-white">విభాగాలు</h4>
-            <ul className="space-y-3 text-sm text-slate-400 font-bold">
+            <h4 className="font-black text-lg mb-6 border-b border-v9-gold/30 pb-2 text-v9-gold">విభాగాలు</h4>
+            <ul className="space-y-3 text-sm text-slate-200 font-bold">
               {categories.slice(0, 6).map(cat => (
                 <li key={cat.id} className="hover:text-v9-gold cursor-pointer transition-colors"><Link to={cat.path}>{cat.name}</Link></li>
               ))}
             </ul>
           </div>
           <div>
-            <h4 className="font-black text-lg mb-6 border-b border-white/10 pb-2 text-white">సమాచారం</h4>
-            <ul className="space-y-3 text-sm text-slate-400 font-bold">
+            <h4 className="font-black text-lg mb-6 border-b border-v9-gold/30 pb-2 text-v9-gold">సమాచారం</h4>
+            <ul className="space-y-3 text-sm text-slate-200 font-bold">
               <li><Link to="/about" className="hover:text-v9-gold transition-colors">మా గురించి</Link></li>
               <li><Link to="/contact" className="hover:text-v9-gold transition-colors">సంప్రదించండి</Link></li>
               <li><Link to="/epaper" className="hover:text-v9-gold transition-colors">ఈ-పేపర్</Link></li>
+              <li><Link to="/check-editors" className="hover:text-v9-gold transition-colors">Check Editors</Link></li>
             </ul>
           </div>
-          <div>
-            {/* Policy section removed as per user request */}
+          <div className="space-y-3">
+            <h4 className="font-black text-lg mb-6 border-b border-v9-gold/30 pb-2 text-v9-gold">చిరునామా</h4>
+            <div className="space-y-3 text-xs text-slate-200 leading-relaxed">
+              <div>
+                <p className="font-black text-v9-gold uppercase tracking-wider text-[10px]">Corporate Office</p>
+                <p>9-2-401/, Road No. 4B, Banjara Hills, Hyderabad, Telangana – 500034.</p>
+                <p className="font-bold text-slate-300 mt-1 break-all">headoffice@v9studionews.com</p>
+              </div>
+              <div>
+                <p className="font-black text-v9-gold uppercase tracking-wider text-[10px]">Branch Office</p>
+                <p>Door No. 3-19, Arundalpet, Governor Peta, Vijayawada, AP – 520001.</p>
+                <p className="font-bold text-slate-300 mt-1 break-all">v9studionews@gmail.com</p>
+              </div>
+            </div>
           </div>
         </div>
       </div>
       <div className="text-center mt-8 border-t border-white/10 pt-8 pb-4">
-        <p className="text-xs text-slate-500 font-brand font-semibold">
+        <p className="text-sm text-v9-gold font-brand font-extrabold tracking-wide">
           © {new Date().getFullYear()} V9 Studio News • Our News For You
         </p>
       </div>
@@ -1399,18 +1412,10 @@ const CategoryPage = () => {
     const categoryName = category?.name || '';
 
     if (fetchId) {
-      articleApi.getAll({ category: fetchId }).then(res => {
+      articleApi.getAll({ category: fetchId, status: 'approved' }).then(res => {
         if (m) {
           const fetched = res.data.articles || [];
-          if (fetched.length > 0) {
-            setArticles(fetched);
-          } else {
-            const filtered = FALLBACK_ARTICLES.filter(a =>
-              a.category === categoryName ||
-              a.category.toLowerCase() === String(fetchId).toLowerCase()
-            );
-            setArticles(filtered.length > 0 ? filtered : FALLBACK_ARTICLES.slice(0, 6));
-          }
+          setArticles(fetched);
         }
       }).catch(() => {
         if (m) {
@@ -1435,7 +1440,11 @@ const CategoryPage = () => {
         </h2>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {articles.map((article, i) => {
+        {articles.length === 0 ? (
+          <div className="col-span-full py-16 text-center bg-slate-50 rounded-3xl border border-slate-200/80 text-slate-500 font-bold">
+            ఈ విభాగంలో ఇంకా వార్తలు లేవు.
+          </div>
+        ) : articles.map((article, i) => {
           const isVideo = categoryId === 'videos' || article.category_id === 'videos' || article.category === 'వీడియోలు';
 
           if (isVideo) {
@@ -2282,12 +2291,21 @@ const MobileNewsFeed = () => {
 const CheckEditorsPage = () => {
   const [editors, setEditors] = useState<any[]>([]);
   const [query, setQuery] = useState('');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [hasSearched, setHasSearched] = useState(false);
 
-  const loadEditors = async (q = '') => {
+  const handleSearch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = query.trim();
+    if (!trimmed) {
+      setEditors([]);
+      setHasSearched(false);
+      return;
+    }
     setLoading(true);
+    setHasSearched(true);
     try {
-      const res = await editorsApi.getAll(q.trim() || undefined);
+      const res = await editorsApi.getAll(trimmed);
       setEditors(Array.isArray(res.data) ? res.data : []);
     } catch (err) {
       console.error('Error fetching editors:', err);
@@ -2295,15 +2313,6 @@ const CheckEditorsPage = () => {
     } finally {
       setLoading(false);
     }
-  };
-
-  useEffect(() => {
-    loadEditors();
-  }, []);
-
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    loadEditors(query);
   };
 
   return (
@@ -2316,7 +2325,7 @@ const CheckEditorsPage = () => {
           Check <span className="text-star-red">Editors</span>
         </h1>
         <p className="text-slate-500 font-medium max-w-xl mx-auto text-sm md:text-base">
-          Verify official V9 Studio News editors and reporters by Employee ID or Name.
+          Verify official V9 Studio News editors and reporters by Employee ID or Email.
         </p>
       </div>
 
@@ -2327,7 +2336,7 @@ const CheckEditorsPage = () => {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search by Employee ID (e.g. V9-101) or Name..."
+            placeholder="Enter Employee ID (e.g. V9-101) or Email..."
             className="w-full pl-11 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-slate-800 focus:bg-white focus:ring-2 focus:ring-star-blue/30 focus:border-star-blue outline-none transition-all"
           />
         </div>
@@ -2343,11 +2352,17 @@ const CheckEditorsPage = () => {
         <div className="flex justify-center py-16">
           <div className="animate-spin rounded-full h-10 w-10 border-4 border-star-red border-t-transparent" />
         </div>
+      ) : !hasSearched ? (
+        <div className="text-center py-16 bg-slate-50 rounded-3xl border border-slate-200/80 space-y-2">
+          <Users size={36} className="mx-auto text-slate-300" />
+          <p className="text-slate-600 font-bold">Enter an Employee ID or Email to verify.</p>
+          <p className="text-xs text-slate-400 font-medium">Editor details are only shown when verified by ID or Email.</p>
+        </div>
       ) : editors.length === 0 ? (
         <div className="text-center py-16 bg-slate-50 rounded-3xl border border-slate-200/80 space-y-2">
           <Users size={36} className="mx-auto text-slate-300" />
-          <p className="text-slate-600 font-bold">No matching editors found.</p>
-          <p className="text-xs text-slate-400 font-medium">Check the Employee ID or try searching by name.</p>
+          <p className="text-slate-600 font-bold">No verified editor found.</p>
+          <p className="text-xs text-slate-400 font-medium">Please check the Employee ID or Email and try again.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -2462,6 +2477,7 @@ const ContactPage = () => {
                 <p className="text-sm font-medium text-slate-600 mt-0.5">
                   9-2-401/, Road No. 4B, Banjara Hills, Hyderabad, Telangana – 500034.
                 </p>
+                <p className="text-xs font-bold text-star-blue mt-1">headoffice@v9studionews.com</p>
               </div>
             </div>
             <div className="flex items-start gap-3 pt-3 border-t border-slate-200/70">
@@ -2471,6 +2487,7 @@ const ContactPage = () => {
                 <p className="text-sm font-medium text-slate-600 mt-0.5">
                   Door No. 3-19, Arundalpet, Governor Peta, Vijayawada, Andhra Pradesh – 520001.
                 </p>
+                <p className="text-xs font-bold text-star-red mt-1">v9studionews@gmail.com</p>
               </div>
             </div>
           </div>
@@ -2519,9 +2536,6 @@ const ContactPage = () => {
           <a href={settings.youtube_url} target="_blank" rel="noopener noreferrer" className="w-16 h-16 bg-white shadow-sm border border-gray-100 text-[#FF0000] rounded-2xl flex items-center justify-center hover:scale-110 transition-transform hover:shadow-lg"><BRAND_ICONS.youtube className="w-8 h-8" /></a>
         </div>
         <div className="mt-8 pt-4">
-          <a href="https://www.codtechitsolutions.com/" target="_blank" rel="noopener noreferrer" className="text-black font-bold hover:underline">
-            Developed by @Codtechitsolutions.com
-          </a>
         </div>
       </div>
     </div>
@@ -2851,17 +2865,21 @@ const NewsDetailPage = () => {
             <div className="flex items-center gap-2 text-star-red font-semibold uppercase tracking-widest text-sm">
               <span className="bg-star-red/10 px-3 py-1 rounded-full">{article.category_name}</span>
             </div>
-            <h1 className="text-4xl md:text-5xl font-medium leading-tight text-slate-700">
+            <h1 className="text-4xl md:text-5xl font-medium leading-tight text-star-red">
               {article.title}
             </h1>
             <div className="flex items-center justify-between py-6 border-y border-gray-100">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 bg-gradient-to-br from-star-blue to-star-red rounded-full flex items-center justify-center text-white font-brand font-extrabold text-lg shadow-lg ring-2 ring-v9-gold/40">
-                  V9
+                  {(article.author_name || article.authorName || 'V9').slice(0, 2).toUpperCase()}
                 </div>
                 <div>
-                  <h4 className="font-bold text-gray-900">V9 Studio News బ్యూరో</h4>
-                  <p className="text-xs text-gray-400 font-bold uppercase tracking-wider">{article.location || 'హైదరాబాద్'}</p>
+                  <h4 className="font-bold text-gray-900">{article.author_name || article.authorName || 'V9 Studio News బ్యూరో'}</h4>
+                  <p className="text-xs text-gray-500 font-bold tracking-wider flex items-center gap-2 flex-wrap">
+                    <span className="uppercase">{article.location || article.category_name || 'హైదరాబాద్'}</span>
+                    <span>•</span>
+                    <span>{article.submitted_at ? formatDateToIST(article.submitted_at) : (article.time || 'ఇప్పుడే')}</span>
+                  </p>
                 </div>
               </div>
               <div className="flex items-center gap-3">
@@ -2914,11 +2932,16 @@ const NewsDetailPage = () => {
               </div>
             </div>
             <article className="prose prose-lg max-w-none">
-              <div className="mb-3 inline-flex items-center gap-2 text-lg md:text-2xl font-bold">
+              <div className="mb-3 flex flex-wrap items-center gap-2 text-lg md:text-2xl font-bold">
                 <span className="red-tagline">V9 Studio News</span>
                 <span className="text-slate-800">
                   ({article.location || article.category_name || article.category || 'వార్తలు'}):
                 </span>
+                {(article.author_name || article.authorName) && (
+                  <span className="text-sm md:text-base font-bold text-slate-500">
+                    — {article.author_name || article.authorName}
+                  </span>
+                )}
               </div>
               <div
                 className="text-lg md:text-3xl font-telugu-heading font-light leading-relaxed text-slate-600 ql-editor rich-content"
