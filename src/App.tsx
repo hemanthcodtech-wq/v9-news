@@ -833,7 +833,7 @@ const Header = ({ onMenuToggle }: { onMenuToggle: () => void }) => {
               )}
             >
               <Users size={15} className={location.pathname === '/check-editors' ? "text-star-red" : "text-v9-gold"} />
-              <span>Check Editors</span>
+              <span>Reporter ID</span>
             </Link>
           </div>
         </nav>
@@ -1045,7 +1045,7 @@ const VideoGalleryCard = ({ video, index }: { video: Article; index: number }) =
           </p>
         </Link>
         <div className="flex justify-between items-center pt-4 text-[10px] text-slate-400 font-bold uppercase tracking-widest border-t border-slate-50">
-          <span className="flex items-center gap-1"><Clock size={12} /> {video.time || 'ఇప్పుడే'}</span>
+          <span className="flex items-center gap-1"><Clock size={12} /> {video.submitted_at ? formatDateToIST(video.submitted_at) : (video.time || new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }))}</span>
           <button onClick={() => handleShare(video.title, video.excerpt || '', window.location.origin + '/article/' + (video.slug || video.id))} className="flex items-center gap-1 hover:text-star-red transition-colors">
             <Share2 size={12} /> షేర్
           </button>
@@ -1071,10 +1071,7 @@ const AdSlot = ({ placement, ads }: { placement: 'header_banner' | 'sidebar' | '
             <img
               src={ad.image_url}
               alt={ad.title}
-              className={cn(
-                "w-full object-cover",
-                placement === 'header_banner' ? "max-h-32 md:max-h-40" : "max-h-80"
-              )}
+              className="w-full h-auto object-contain block"
             />
           </div>
         );
@@ -1174,7 +1171,7 @@ const HomePage = () => {
                     {articles[0].excerpt}
                   </p>
                   <div className="flex gap-8 text-slate-300 text-sm font-bold">
-                    <span className="flex items-center gap-2"><Clock size={18} className="text-v9-gold" /> {articles[0].time || 'ఇప్పుడే'}</span>
+                    <span className="flex items-center gap-2"><Clock size={18} className="text-v9-gold" /> {articles[0].submitted_at ? formatDateToIST(articles[0].submitted_at) : (articles[0].time || new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }))}</span>
                     {extractYouTubeThumbnail(articles[0].content) && <span className="flex items-center gap-2 text-v9-gold"><PlayCircle size={18} /> వీడియో వార్త</span>}
                   </div>
                 </div>
@@ -1195,7 +1192,7 @@ const HomePage = () => {
                     <h3 className="text-xl md:text-2xl font-semibold leading-tight group-hover:text-star-red transition-colors text-slate-800">
                       {news.title}
                     </h3>
-                    <p className="text-xs text-slate-400 mt-2 font-normal">{news.time || 'ఇప్పుడే'}</p>
+                    <p className="text-xs text-slate-400 mt-2 font-normal">{news.submitted_at ? formatDateToIST(news.submitted_at) : (news.time || new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }))}</p>
                   </div>
                 </Link>
               ))}
@@ -2322,10 +2319,10 @@ const CheckEditorsPage = () => {
           <CheckCircle size={14} className="text-star-red" /> Official Verification
         </span>
         <h1 className="text-3xl md:text-5xl font-brand font-extrabold text-slate-900">
-          Check <span className="text-star-red">Editors</span>
+          Check <span className="text-star-red">Reporter ID</span>
         </h1>
         <p className="text-slate-500 font-medium max-w-xl mx-auto text-sm md:text-base">
-          Verify official V9 Studio News editors and reporters by Employee ID or Email.
+          Enter a Reporter / Employee ID or Email to view and verify their official V9 Studio News ID.
         </p>
       </div>
 
@@ -2368,12 +2365,23 @@ const CheckEditorsPage = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {editors.map((ed) => (
             <div key={ed.id} className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm hover:shadow-xl transition-all flex flex-col gap-4">
+              {ed.avatar && (
+                <div className="w-full rounded-2xl overflow-hidden border border-slate-200 bg-slate-50">
+                  <img
+                    src={ed.avatar}
+                    alt={ed.name}
+                    className="w-full h-auto max-h-72 object-contain mx-auto"
+                  />
+                </div>
+              )}
               <div className="flex items-center gap-4">
-                <img
-                  src={ed.avatar || '/v9_logo.png'}
-                  alt={ed.name}
-                  className="w-14 h-14 rounded-2xl object-cover border border-slate-200 bg-slate-50 shrink-0"
-                />
+                {!ed.avatar && (
+                  <img
+                    src="/v9_logo.png"
+                    alt={ed.name}
+                    className="w-14 h-14 rounded-2xl object-cover border border-slate-200 bg-slate-50 shrink-0"
+                  />
+                )}
                 <div className="min-w-0 flex-1">
                   <h3 className="font-brand font-extrabold text-lg text-slate-900 truncate">{ed.name}</h3>
                   <div className="flex items-center gap-2 mt-0.5">
@@ -2381,13 +2389,13 @@ const CheckEditorsPage = () => {
                       <CheckCircle size={11} /> Verified
                     </span>
                     <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                      {ed.role === 'admin' ? 'Chief Editor' : 'Editor / Reporter'}
+                      {ed.role === 'admin' ? 'Chief Editor' : 'Reporter / Editor'}
                     </span>
                   </div>
                 </div>
               </div>
               <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold">
-                <span className="text-slate-400 uppercase tracking-wider">Employee ID</span>
+                <span className="text-slate-400 uppercase tracking-wider">Reporter ID</span>
                 <span className="px-3 py-1 rounded-lg bg-star-blue/10 text-star-blue font-brand font-extrabold">
                   {ed.emp_id || 'Assigned'}
                 </span>
@@ -2933,15 +2941,10 @@ const NewsDetailPage = () => {
             </div>
             <article className="prose prose-lg max-w-none">
               <div className="mb-3 flex flex-wrap items-center gap-2 text-lg md:text-2xl font-bold">
-                <span className="red-tagline">V9 Studio News</span>
+                <span className="red-tagline">V9 స్టూడియో న్యూస్:</span>
                 <span className="text-slate-800">
-                  ({article.location || article.category_name || article.category || 'వార్తలు'}):
+                  {new Date(article.submitted_at || Date.now()).toLocaleDateString('en-US', { month: 'long', day: '2-digit', year: 'numeric' })}
                 </span>
-                {(article.author_name || article.authorName) && (
-                  <span className="text-sm md:text-base font-bold text-slate-500">
-                    — {article.author_name || article.authorName}
-                  </span>
-                )}
               </div>
               <div
                 className="text-lg md:text-3xl font-telugu-heading font-light leading-relaxed text-slate-600 ql-editor rich-content"
@@ -2963,7 +2966,7 @@ const NewsDetailPage = () => {
                     </div>
                     <div className="space-y-1">
                       <h4 className="font-semibold text-base md:text-lg leading-tight line-clamp-2 group-hover:text-star-red transition-colors text-slate-800">{rel.title}</h4>
-                      <p className="text-[10px] text-gray-400 font-bold">{rel.time || '10 నిమిషాల క్రితం'}</p>
+                      <p className="text-[10px] text-gray-400 font-bold">{rel.submitted_at ? formatDateToIST(rel.submitted_at) : (rel.time || new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }))}</p>
                     </div>
                   </Link>
                 ))}
@@ -2989,7 +2992,7 @@ const NewsDetailPage = () => {
                     <h4 className="font-semibold text-base md:text-lg leading-tight line-clamp-2 group-hover:text-star-red transition-colors text-slate-800">{trend.title}</h4>
                     <div className="flex items-center gap-2 text-[10px] text-gray-400 font-bold mt-1">
                       <Clock size={10} className="text-gray-300" />
-                      <span>10 నిమిషాల క్రితం</span>
+                      <span>{trend.submitted_at ? formatDateToIST(trend.submitted_at) : (trend.time || new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }))}</span>
                     </div>
                   </div>
                 </Link>
