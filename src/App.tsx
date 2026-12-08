@@ -2931,7 +2931,7 @@ const NewsDetailPage = () => {
                 <div>
                   <h4 className="font-bold text-gray-900">{article.author_name || article.authorName || 'V9 Studio News బ్యూరో'}</h4>
                   <p className="text-xs text-gray-500 font-bold tracking-wider flex items-center gap-2 flex-wrap">
-                    <span className="uppercase">{article.location || article.category_name || 'హైదరాబాద్'}</span>
+                    <span className="uppercase">{article.location || article.category_name || ''}</span>
                     <span>•</span>
                     <span>{article.submitted_at ? formatDateToIST(article.submitted_at) : (article.time || 'ఇప్పుడే')}</span>
                   </p>
