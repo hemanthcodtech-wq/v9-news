@@ -2909,6 +2909,17 @@ const NewsDetailPage = () => {
             <div className="flex items-center gap-2 text-star-red font-semibold uppercase tracking-widest text-sm">
               <span className="bg-star-red/10 px-3 py-1 rounded-full">{article.category_name}</span>
             </div>
+            <div className="flex flex-wrap items-center gap-2.5 py-3 px-4 bg-slate-50 rounded-2xl border border-slate-200/70 shadow-sm">
+              <img src="/v9_logo.png" alt="V9" className="h-7 w-7 rounded-md object-contain bg-white p-0.5 border border-slate-200" />
+              <span className="bg-star-red text-white px-2.5 py-0.5 rounded text-xs font-brand font-extrabold uppercase tracking-wider">
+                REPORTER
+              </span>
+              <span className="text-star-red font-brand font-extrabold text-sm md:text-base uppercase tracking-wide">
+                {article.author_name || article.authorName || 'V9 Studio News'}
+                {(article.location || article.category_name) ? ` (${article.location || article.category_name})` : ''}
+              </span>
+            </div>
+
             <h1 className="text-4xl md:text-5xl font-medium leading-tight text-star-red">
               {article.title}
             </h1>
@@ -2977,9 +2988,8 @@ const NewsDetailPage = () => {
             </div>
             <article className="prose prose-lg max-w-none">
               <div className="mb-3 flex flex-wrap items-center gap-2 text-lg md:text-2xl font-bold">
-                <span className="red-tagline">V9 స్టూడియో న్యూస్:</span>
-                <span className="text-slate-800">
-                  {new Date(article.submitted_at || Date.now()).toLocaleDateString('en-US', { month: 'long', day: '2-digit', year: 'numeric' })}
+                <span className="red-tagline">
+                  V9 స్టూడియో న్యూస్: {new Date(article.submitted_at || Date.now()).toLocaleDateString('te-IN', { month: 'long', day: 'numeric' })}:
                 </span>
               </div>
               <div
