@@ -2993,6 +2993,24 @@ const NewsDetailPage = () => {
                   __html: (() => {
                     const dateline = `<span class="red-tagline">V9 స్టూడియో న్యూస్: ${new Date(article.submitted_at || Date.now()).toLocaleDateString('te-IN', { month: 'long', day: 'numeric' })}: </span>`;
                     const raw = (article.content || '').replace(/&nbsp;/g, ' ').trim();
+                    const listEndMatch = raw.match(/<\/(?:ul|ol)>/i);
+                    if (listEndMatch && listEndMatch.index !== undefined) {
+                      const splitIdx = listEndMatch.index + listEndMatch[0].length;
+                      const before = raw.slice(0, splitIdx);
+                      const after = raw.slice(splitIdx);
+                      if (/<p[^>]*>/i.test(after)) {
+                        return before + after.replace(/<p([^>]*)>/i, `<p$1>${dateline}`);
+                      }
+                      return `${before}<p>${dateline}</p>${after}`;
+                    }
+                    const longPMatch = raw.match(/<p([^>]*)>([\s\S]{100,}?)<\/p>/i);
+                    if (longPMatch && longPMatch.index !== undefined) {
+                      return (
+                        raw.slice(0, longPMatch.index) +
+                        `<p${longPMatch[1]}>${dateline}${longPMatch[2]}</p>` +
+                        raw.slice(longPMatch.index + longPMatch[0].length)
+                      );
+                    }
                     if (/^<p[^>]*>/i.test(raw)) {
                       return raw.replace(/^<p([^>]*)>/i, `<p$1>${dateline}`);
                     }
