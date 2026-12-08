@@ -2987,14 +2987,18 @@ const NewsDetailPage = () => {
               </div>
             </div>
             <article className="prose prose-lg max-w-none">
-              <div className="mb-3 flex flex-wrap items-center gap-2 text-lg md:text-2xl font-bold">
-                <span className="red-tagline">
-                  V9 స్టూడియో న్యూస్: {new Date(article.submitted_at || Date.now()).toLocaleDateString('te-IN', { month: 'long', day: 'numeric' })}:
-                </span>
-              </div>
               <div
                 className="text-lg md:text-3xl font-telugu-heading font-light leading-relaxed text-slate-600 ql-editor rich-content"
-                dangerouslySetInnerHTML={{ __html: (article.content || "").replace(/&nbsp;/g, ' ') }}
+                dangerouslySetInnerHTML={{
+                  __html: (() => {
+                    const dateline = `<span class="red-tagline">V9 స్టూడియో న్యూస్: ${new Date(article.submitted_at || Date.now()).toLocaleDateString('te-IN', { month: 'long', day: 'numeric' })}: </span>`;
+                    const raw = (article.content || '').replace(/&nbsp;/g, ' ').trim();
+                    if (/^<p[^>]*>/i.test(raw)) {
+                      return raw.replace(/^<p([^>]*)>/i, `<p$1>${dateline}`);
+                    }
+                    return `${dateline}${raw}`;
+                  })()
+                }}
               />
             </article>
           </section>
