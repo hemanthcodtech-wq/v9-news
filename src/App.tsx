@@ -2286,6 +2286,7 @@ const MobileNewsFeed = () => {
 };
 
 const CheckEditorsPage = () => {
+  const { categories } = useData();
   const [editors, setEditors] = useState<any[]>([]);
   const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(false);
@@ -2394,11 +2395,46 @@ const CheckEditorsPage = () => {
                   </div>
                 </div>
               </div>
-              <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold">
-                <span className="text-slate-400 uppercase tracking-wider">Reporter ID</span>
-                <span className="px-3 py-1 rounded-lg bg-star-blue/10 text-star-blue font-brand font-extrabold">
-                  {ed.emp_id || 'Assigned'}
-                </span>
+              <div className="pt-3 border-t border-slate-100 space-y-2.5 text-xs font-bold">
+                <div className="flex items-center justify-between">
+                  <span className="text-slate-400 uppercase tracking-wider">Reporter ID</span>
+                  <span className="px-3 py-1 rounded-lg bg-star-blue/10 text-star-blue font-brand font-extrabold">
+                    {ed.emp_id || 'Assigned'}
+                  </span>
+                </div>
+                {ed.email && (
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-slate-400 uppercase tracking-wider">Email</span>
+                    <span className="text-slate-700 truncate">{ed.email}</span>
+                  </div>
+                )}
+                <div className="flex items-center justify-between">
+                  <span className="text-slate-400 uppercase tracking-wider">News Posted</span>
+                  <span className="px-2.5 py-0.5 rounded-full bg-star-red/10 text-star-red font-brand font-extrabold">
+                    {ed.post_count ?? 0} Articles
+                  </span>
+                </div>
+                {ed.joined_date && (
+                  <div className="flex items-center justify-between">
+                    <span className="text-slate-400 uppercase tracking-wider">Joined</span>
+                    <span className="text-slate-600">{new Date(ed.joined_date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
+                  </div>
+                )}
+                {Array.isArray(ed.allowed_categories) && ed.allowed_categories.length > 0 && (
+                  <div className="pt-2 border-t border-slate-100 space-y-1.5">
+                    <span className="text-slate-400 uppercase tracking-wider block">Assigned Categories</span>
+                    <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto custom-scrollbar">
+                      {ed.allowed_categories.map((catId: string) => {
+                        const catObj = categories.find(c => c.id === catId);
+                        return (
+                          <span key={catId} className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-bold">
+                            {catObj?.name || catId}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           ))}
@@ -3185,6 +3221,7 @@ const AdminSidebar = ({ onNavClick }: { onNavClick?: () => void }) => {
 const AdminAds = () => {
   const [ads, setAds] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [editingAdId, setEditingAdId] = useState<number | null>(null);
   const [title, setTitle] = useState('');
   const [imageUrl, setImageUrl] = useState('');
   const [linkUrl, setLinkUrl] = useState('');
@@ -3216,17 +3253,40 @@ const AdminAds = () => {
     }
     setSaving(true);
     try {
-      await adsApi.create({ title: title.trim(), image_url: imageUrl, link_url: linkUrl.trim() || undefined, placement, is_active: true });
-      ui.toast('Ad created!', 'success');
+      if (editingAdId !== null) {
+        await adsApi.update(editingAdId, { title: title.trim(), image_url: imageUrl, link_url: linkUrl.trim() || null, placement });
+        ui.toast('Ad updated!', 'success');
+      } else {
+        await adsApi.create({ title: title.trim(), image_url: imageUrl, link_url: linkUrl.trim() || undefined, placement, is_active: true });
+        ui.toast('Ad created!', 'success');
+      }
+      setEditingAdId(null);
       setTitle('');
       setImageUrl('');
       setLinkUrl('');
       loadAds();
     } catch (err: any) {
-      ui.toast(err.response?.data?.error || 'Failed to create ad', 'error');
+      ui.toast(err.response?.data?.error || (editingAdId !== null ? 'Failed to update ad' : 'Failed to create ad'), 'error');
     } finally {
       setSaving(false);
     }
+  };
+
+  const startEdit = (ad: any) => {
+    setEditingAdId(ad.id);
+    setTitle(ad.title || '');
+    setImageUrl(ad.image_url || '');
+    setLinkUrl(ad.link_url || '');
+    setPlacement(ad.placement || 'sidebar');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const cancelEdit = () => {
+    setEditingAdId(null);
+    setTitle('');
+    setImageUrl('');
+    setLinkUrl('');
+    setPlacement('sidebar');
   };
 
   const toggleActive = async (ad: any) => {
@@ -3258,9 +3318,17 @@ const AdminAds = () => {
       </header>
 
       <form onSubmit={handleCreate} className="bg-white p-8 rounded-[2.5rem] shadow-sm border border-slate-100 space-y-6">
-        <h2 className="text-xl font-black text-slate-900 flex items-center gap-2">
-          <Plus size={20} className="text-star-red" /> Add New Ad
-        </h2>
+        <div className="flex items-center justify-between">
+          <h2 className="text-xl font-black text-slate-900 flex items-center gap-2">
+            {editingAdId !== null ? <Edit size={20} className="text-star-blue" /> : <Plus size={20} className="text-star-red" />}
+            {editingAdId !== null ? 'Edit Ad' : 'Add New Ad'}
+          </h2>
+          {editingAdId !== null && (
+            <button type="button" onClick={cancelEdit} className="px-4 py-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-black hover:bg-slate-200 transition-colors">
+              Cancel Edit
+            </button>
+          )}
+        </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="space-y-2">
             <label className="text-xs font-black text-slate-400 uppercase tracking-widest ml-2">Ad Title</label>
@@ -3281,7 +3349,7 @@ const AdminAds = () => {
         </div>
         <ImageUpload label="Ad Banner Image" value={imageUrl} onChange={setImageUrl} />
         <button type="submit" disabled={saving} className="px-8 py-3.5 bg-star-red text-white font-black rounded-2xl shadow-lg shadow-star-red/20 hover:bg-red-600 transition-all disabled:opacity-50">
-          {saving ? 'Publishing...' : 'Publish Ad'}
+          {saving ? 'Saving...' : (editingAdId !== null ? 'Update Ad' : 'Publish Ad')}
         </button>
       </form>
 
@@ -3309,6 +3377,9 @@ const AdminAds = () => {
                   <div className="flex items-center gap-2">
                     <button onClick={() => toggleActive(ad)} className="flex-1 py-2 rounded-xl bg-white border border-slate-200 text-xs font-black text-slate-700 hover:bg-slate-100 transition-colors">
                       {ad.is_active ? 'Pause' : 'Activate'}
+                    </button>
+                    <button onClick={() => startEdit(ad)} className="p-2 rounded-xl bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors" title="Edit Ad">
+                      <Edit size={16} />
                     </button>
                     <button onClick={() => handleDelete(ad.id)} className="p-2 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 transition-colors" title="Delete Ad">
                       <Trash2 size={16} />

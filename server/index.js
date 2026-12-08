@@ -1146,7 +1146,7 @@ app.post('/api/ads', authenticateToken, requireAdmin, async (req, res) => {
 });
 
 app.put('/api/ads/:id', authenticateToken, requireAdmin, async (req, res) => {
-  const { is_active, title, link_url, placement } = req.body;
+  const { is_active, title, image_url, link_url, placement } = req.body;
   try {
     const updates = [];
     const params = [];
@@ -1155,6 +1155,7 @@ app.put('/api/ads/:id', authenticateToken, requireAdmin, async (req, res) => {
       params.push(is_active);
     }
     if (title !== undefined) { updates.push('title = ?'); params.push(title); }
+    if (image_url !== undefined) { updates.push('image_url = ?'); params.push(image_url); }
     if (link_url !== undefined) { updates.push('link_url = ?'); params.push(link_url || null); }
     if (placement !== undefined) { updates.push('placement = ?'); params.push(placement); }
     if (updates.length === 0) return res.json({ message: 'No changes' });
@@ -1184,9 +1185,22 @@ app.get('/api/editors', async (req, res) => {
     if (!q) {
       return res.json([]);
     }
-    const sql = "SELECT id, emp_id, name, role, status, avatar, joined_date FROM users WHERE status = 'active' AND (LOWER(emp_id) = LOWER(?) OR LOWER(email) = LOWER(?)) LIMIT 5";
+    const sql = `
+      SELECT u.id, u.emp_id, u.name, u.email, u.role, u.status, u.avatar, u.joined_date, u.allowed_categories,
+             (SELECT COUNT(*) FROM articles a WHERE a.author_id = u.id AND a.status = 'approved') AS post_count
+      FROM users u
+      WHERE u.status = 'active' AND (LOWER(u.emp_id) = LOWER(?) OR LOWER(u.email) = LOWER(?))
+      LIMIT 5
+    `;
     const [rows] = await pool.query(sql, [q, q]);
-    res.json(rows);
+    const parsed = rows.map(r => {
+      let allowed = [];
+      try {
+        allowed = typeof r.allowed_categories === 'string' ? JSON.parse(r.allowed_categories) : (r.allowed_categories || []);
+      } catch { allowed = []; }
+      return { ...r, allowed_categories: Array.isArray(allowed) ? allowed : [] };
+    });
+    res.json(parsed);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
