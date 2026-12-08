@@ -2991,7 +2991,7 @@ const NewsDetailPage = () => {
                 className="text-lg md:text-3xl font-telugu-heading font-light leading-relaxed text-slate-600 ql-editor rich-content"
                 dangerouslySetInnerHTML={{
                   __html: (() => {
-                    const dateline = `<span class="red-tagline">V9 స్టూడియో న్యూస్: ${new Date(article.submitted_at || Date.now()).toLocaleDateString('te-IN', { month: 'long', day: 'numeric' })}: </span>`;
+                    const dateline = `<span class="red-tagline">V9 స్టూడియో న్యూస్/${new Date(article.submitted_at || Date.now()).toLocaleDateString('te-IN', { month: 'long', day: 'numeric' })}: </span>`;
                     const raw = (article.content || '').replace(/&nbsp;/g, ' ').trim();
                     const listEndMatch = raw.match(/<\/(?:ul|ol)>/i);
                     if (listEndMatch && listEndMatch.index !== undefined) {
